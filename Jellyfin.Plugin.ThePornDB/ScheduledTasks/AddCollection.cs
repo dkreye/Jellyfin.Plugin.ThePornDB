@@ -73,7 +73,7 @@ namespace ThePornDB.ScheduledTasks
             var aliases = new CollectionAliases(Plugin.Instance.Configuration.CollectionAliases);
             var collections = items
                 .SelectMany(o => o.Studios
-                    .Where(studio => !o.Name.Equals(studio))
+                    .Where(studio => !string.IsNullOrWhiteSpace(studio) && !o.Name.Equals(studio))
                     .Select(aliases.GetName)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .Select(name => (Name: name, Movie: o)))
