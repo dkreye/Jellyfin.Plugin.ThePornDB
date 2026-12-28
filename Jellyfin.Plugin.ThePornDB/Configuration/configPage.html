@@ -65,6 +65,11 @@
                             <option value="JAV">JAV</option>
                         </select>
                     </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CollectionAliases">Collection Aliases</label>
+                        <textarea is="emby-textarea" id="CollectionAliases" class="textarea-mono emby-textarea" rows="8" spellcheck="false" placeholder="Blacked.*:Blacked" style="width: 100%;"></textarea>
+                        <div class="fieldDescription">Puts similar studios into one collection. One mapping per line as <code>pattern:name</code>, for example <code>Blacked.*:Blacked</code>. The pattern is a regular expression or plain text for the whole name of the studio, upper and lower case do not matter. The first match counts.</div>
+                    </div>
                     <div class="selectContainer">
                         <label class="selectLabel" for="StudioStyle">Studio Style</label>
                         <select is="emby-select" id="StudioStyle" name="StudioStyle" class="emby-select-withcolor emby-select">
@@ -194,6 +199,7 @@
                     $('#CollectionMinSize').val(config.CollectionMinSize).change();
                     $('#AddCollectionToCollections').prop('checked', config.AddCollectionToCollections);
                     $('#CollectionType').val(config.CollectionType).change();
+                    $('#CollectionAliases').val(config.CollectionAliases).change();
                     $('#StudioStyle').val(config.StudioStyle).change();
                     $('#UseCustomTitle').prop('checked', config.UseCustomTitle);
                     $('#CustomTitle').val(config.CustomTitle).change();
@@ -227,6 +233,7 @@
                     config.CollectionMinSize = $('#CollectionMinSize').val();
                     config.AddCollectionToCollections = $('#AddCollectionToCollections').prop('checked');
                     config.CollectionType = $('#CollectionType').val();
+                    config.CollectionAliases = $('#CollectionAliases').val();
                     config.StudioStyle = $('#StudioStyle').val();
                     config.UseCustomTitle = $('#UseCustomTitle').prop('checked');
                     config.CustomTitle = $('#CustomTitle').val();

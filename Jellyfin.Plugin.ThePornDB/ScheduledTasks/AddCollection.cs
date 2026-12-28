@@ -8,6 +8,7 @@ using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Tasks;
+using ThePornDB.Helpers;
 using ThePornDB.Providers;
 
 #if __EMBY__
@@ -68,12 +69,21 @@ namespace ThePornDB.ScheduledTasks
                 await this.CreateCollection(missingScenes, Plugin.Instance.Configuration.UnmatchedTag).ConfigureAwait(false);
             }
 
-            var studios = items.SelectMany(o => o.Studios).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            foreach (var (idx, studio) in studios.WithIndex())
+            // Studios with the same alias share a collection
+            var aliases = new CollectionAliases(Plugin.Instance.Configuration.CollectionAliases);
+            var collections = items
+                .SelectMany(o => o.Studios
+                    .Where(studio => !o.Name.Equals(studio))
+                    .Select(aliases.GetName)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Select(name => (Name: name, Movie: o)))
+                .GroupBy(o => o.Name, o => o.Movie, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            foreach (var (idx, collection) in collections.WithIndex())
             {
-                progress?.Report((double)idx / studios.Count * 100);
+                progress?.Report((double)idx / collections.Count * 100);
 
-                var movies = items.Where(o => o.Studios.Contains(studio, StringComparer.OrdinalIgnoreCase) && !o.Name.Equals(studio));
+                IEnumerable<BaseItem> movies = collection;
                 if (movies.Count() < Plugin.Instance.Configuration.CollectionMinSize)
                 {
                     continue;
@@ -84,7 +94,7 @@ namespace ThePornDB.ScheduledTasks
                     movies = movies.Where(o => !(o is BoxSet));
                 }
 
-                await this.CreateCollection(movies, studio).ConfigureAwait(false);
+                await this.CreateCollection(movies, collection.Key).ConfigureAwait(false);
 
                 if (cancellationToken.IsCancellationRequested)
                 {
