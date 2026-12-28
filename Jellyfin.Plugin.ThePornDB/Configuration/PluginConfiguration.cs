@@ -81,7 +81,7 @@ namespace ThePornDB.Configuration
             this.AddCollectionOnSite = false;
 
             this.CollectionMinSize = 0;
-            this.AddCollectionToCollections = true;
+            this.CreateStudioCollections = true;
             this.CollectionType = CollectionType.All;
             this.CollectionAliases = string.Empty;
 
@@ -127,7 +127,7 @@ namespace ThePornDB.Configuration
 
         public int CollectionMinSize { get; set; }
 
-        public bool AddCollectionToCollections { get; set; }
+        public bool CreateStudioCollections { get; set; }
 
         public CollectionType CollectionType { get; set; }
 
