@@ -1,0 +1,12 @@
+[
+    {
+        "category": "Metadata",
+        "guid": "fb7580cf-576d-4991-8e56-0b4520c111d3",
+        "name": "ThePornDB",
+        "description": "This metadata provider helps fill Jellyfin/Emby with information for your adult videos by pulling from the ThePornDB.",
+        "owner": "dkreye",
+        "overview": "Manage Your Adult Videos in Jellyfin/Emby",
+        "imageUrl": "https://theporndb.net/images/logo.png",
+        "versions": []
+    }
+]
