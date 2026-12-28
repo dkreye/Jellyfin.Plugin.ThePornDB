@@ -10,7 +10,7 @@ This metadata provider helps fill Jellyfin/Emby with information for your adult 
 
 ## Install
 - Repository (Jellyfin only):
-  - Add to the list this URL `https://raw.githubusercontent.com/dkreye/Jellyfin.Plugin.ThePornDB/main/manifest.json`
+  - Add to the list this URL `https://raw.githubusercontent.com/ThePornDatabase/Jellyfin.Plugin.ThePornDB/main/manifest.json`
 - Manual:
   - Download Archive from [Latest Release](https://github.com/ThePornDatabase/Jellyfin.Plugin.ThePornDB/releases/latest)
   - Follow the [Instruction](https://jellyfin.org/docs/general/server/plugins/index.html)

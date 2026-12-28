@@ -1,0 +1,77 @@
+name: Jellyfin+
+
+# Builds the plugin for Jellyfin. A version in ThePornDB.csproj that manifest-plus.json does not list yet
+# is published: release with the archive, then an entry with its checksum in manifest-plus.json.
+
+on:
+  push:
+    branches: [jellyfin-plus]
+    paths:
+      - Jellyfin.Plugin.ThePornDB/**
+      - .github/workflows/jellyfin-plus.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jellyfin-plus
+
+jobs:
+  jellyfin:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: Jellyfin.Plugin.ThePornDB/ThePornDB.csproj
+      ARCHIVE: Jellyfin.Plugin.ThePornDB.zip
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: |
+          dotnet build "$PROJECT" -c Release
+          mkdir out
+          cp Jellyfin.Plugin.ThePornDB/bin/Release/net10.0/ThePornDB.dll out/Jellyfin.Plugin.ThePornDB.dll
+          (cd out && zip -q "../$ARCHIVE" Jellyfin.Plugin.ThePornDB.dll)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jellyfin
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+      - name: Publish a new version
+        run: |
+          VERSION=$(sed -n 's|.*<AssemblyVersion>\(.*\)</AssemblyVersion>.*|\1|p' "$PROJECT")
+          ABI=$(sed -n 's|.*Include="Jellyfin.Controller" Version="\([0-9.]*\)".*|\1|p' "$PROJECT").0
+          if jq -e --arg v "$VERSION" 'any(.[0].versions[]; .version == $v)' manifest-plus.json >/dev/null; then
+            echo "$VERSION is already published"
+            exit 0
+          fi
+
+          LAST=$(git describe --tags --abbrev=0 --exclude latest --exclude "$VERSION")
+          CHANGES=$(git log --no-merges --format='%s' "$LAST..HEAD")
+
+          # An interrupted run may have left the release behind
+          gh release view "$VERSION" >/dev/null 2>&1 || gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes "$CHANGES"
+          gh release upload "$VERSION" "$ARCHIVE" --clobber
+
+          jq --indent 4 \
+            --arg version "$VERSION" --arg abi "$ABI" --arg changes "$CHANGES" \
+            --arg checksum "$(md5sum "$ARCHIVE" | cut -d' ' -f1)" \
+            --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$VERSION/$ARCHIVE" \
+            --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '.[0].versions |= [{checksum: $checksum, changelog: $changes, targetAbi: $abi, sourceUrl: $url, timestamp: $time, version: $version}] + .' \
+            manifest-plus.json > manifest.new
+          mv manifest.new manifest-plus.json
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish $VERSION" manifest-plus.json
+          git pull --rebase origin jellyfin-plus
+          git push origin HEAD:jellyfin-plus
