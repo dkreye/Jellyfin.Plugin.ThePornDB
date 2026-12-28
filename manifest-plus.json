@@ -9,6 +9,14 @@
         "imageUrl": "https://theporndb.net/images/logo.png",
         "versions": [
             {
+                "checksum": "81d9ab8780565e472a36400ca2466479",
+                "changelog": "Collection aliases: similar studios share a collection\nKeep the own release apart from the files of the original\nPublish 1.6.0.12",
+                "targetAbi": "12.4.0.0",
+                "sourceUrl": "https://github.com/dkreye/Jellyfin.Plugin.ThePornDB/releases/download/1.6.0.13/Jellyfin.Plugin.ThePornDB.zip",
+                "timestamp": "2026-12-28T21:05:03Z",
+                "version": "1.6.0.13"
+            },
+            {
                 "checksum": "2b4a295ce7a39d95f3ef921ff07f35df",
                 "changelog": "Publish own versions for Jellyfin through manifest.json\nremove ContentStream\nrefactor\nupdate depndencies\nadd retry\nbetter error handling\nlower rate limit\nupdate to jellyfin 12\nadded getting a rating\nfix HasMetadata\nupdate dependencies\nfix AddCollection task\nupdate dependencies\nadd backdrop\nupdate dependencies\nadd performers name cleanup\nadd emby id\nupdate manifest",
                 "targetAbi": "12.4.0.0",
