@@ -72,11 +72,11 @@ namespace ThePornDB.Configuration
         {
             this.MetadataAPIToken = string.Empty;
 
-            this.UseFilePath = false;
-            this.UseOSHash = false;
+            this.UseFilePath = true;
+            this.UseOSHash = true;
 
             this.OrderStyle = OrderStyle.Default;
-            this.TagStyle = TagStyle.Genre;
+            this.TagStyle = TagStyle.Tag;
 
             this.AddCollectionOnSite = false;
 
@@ -85,7 +85,7 @@ namespace ThePornDB.Configuration
             this.CollectionType = CollectionType.All;
             this.CollectionAliases = string.Empty;
 
-            this.StudioStyle = StudioStyle.All;
+            this.StudioStyle = StudioStyle.Site;
 
             this.UseCustomTitle = false;
             this.CustomTitle = "{studio}: {title} ({actors})";
