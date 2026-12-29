@@ -66,6 +66,23 @@ namespace ThePornDB.Providers
         public static async Task<List<RemoteSearchResult>> SceneSearch(string searchTitle, string oshash, int? year, string url, string prefixID, CancellationToken cancellationToken)
         {
             var result = new List<RemoteSearchResult>();
+            foreach (var searchResult in await SearchScenes(searchTitle, oshash, year, url, cancellationToken).ConfigureAwait(false))
+            {
+                result.Add(new RemoteSearchResult
+                {
+                    ProviderIds = { { Plugin.Instance.Name, prefixID + searchResult.UUID } },
+                    Name = searchResult.Title,
+                    ImageUrl = searchResult.Poster,
+                    PremiereDate = searchResult.Date,
+                });
+            }
+
+            return result;
+        }
+
+        public static async Task<List<Scene>> SearchScenes(string searchTitle, string oshash, int? year, string url, CancellationToken cancellationToken)
+        {
+            var result = new List<Scene>();
             if (string.IsNullOrEmpty(searchTitle))
             {
                 return result;
@@ -78,21 +95,7 @@ namespace ThePornDB.Providers
                 return result;
             }
 
-            var data = http["data"].ToString();
-            var searchResults = JsonConvert.DeserializeObject<List<Scene>>(data);
-
-            foreach (var searchResult in searchResults)
-            {
-                result.Add(new RemoteSearchResult
-                {
-                    ProviderIds = { { Plugin.Instance.Name, prefixID + searchResult.UUID } },
-                    Name = searchResult.Title,
-                    ImageUrl = searchResult.Poster,
-                    PremiereDate = searchResult.Date,
-                });
-            }
-
-            return result;
+            return JsonConvert.DeserializeObject<List<Scene>>(http["data"].ToString());
         }
 
         public static async Task<MetadataResult<Movie>> SceneUpdate(string sceneID, CancellationToken cancellationToken, bool addCollectionOnSite = false)

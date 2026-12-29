@@ -180,6 +180,50 @@ namespace ThePornDB.Providers
             return result;
         }
 
+        /// <summary>
+        /// Finds the ID without a user who picks one, so only a certain match counts.
+        /// </summary>
+        private static async Task<string> FindID(MovieInfo info, string prefixID, string searchURL, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrEmpty(info.Name) || string.IsNullOrEmpty(Plugin.Instance.Configuration.MetadataAPIToken))
+            {
+                return null;
+            }
+
+            var givenID = info.Name.GetAttributeValue("theporndbid") ?? info.Name.GetAttributeValue("TPDBID");
+            if (!string.IsNullOrEmpty(givenID))
+            {
+                return prefixID + givenID;
+            }
+
+            var hasPath = !string.IsNullOrEmpty(info.Path);
+            var oshash = hasPath && Plugin.Instance.Configuration.UseOSHash ? OpenSubtitlesHash.ComputeHash(info.Path) : string.Empty;
+            var title = hasPath && Plugin.Instance.Configuration.UseFilePath ? info.Path : info.Name;
+            var check = new CertainMatch(info, oshash);
+
+            try
+            {
+                var match = check.Find(await MetadataAPI.SearchScenes(title, oshash, info.Year, searchURL, cancellationToken).ConfigureAwait(false));
+                if (!match.HasValue && check.SiteAndDate != null)
+                {
+                    match = check.Find(await MetadataAPI.SearchScenes(check.SiteAndDate, string.Empty, null, searchURL, cancellationToken).ConfigureAwait(false));
+                }
+
+                if (match.HasValue)
+                {
+                    return prefixID + match.Value.UUID;
+                }
+
+                Logger.Info($"No certain match under {searchURL.Split('?')[0]} for \"{info.Path ?? info.Name}\"");
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"Search error: \"{e}\"");
+            }
+
+            return null;
+        }
+
         public static async Task<MetadataResult<Movie>> GetMetadata(MovieInfo info, SceneType sceneType, CancellationToken cancellationToken)
         {
             var result = new MetadataResult<Movie>()
@@ -204,11 +248,7 @@ namespace ThePornDB.Providers
             info.ProviderIds.TryGetValue(Plugin.Instance.Name, out var curID);
             if (string.IsNullOrEmpty(curID) && !Plugin.Instance.Configuration.DisableMediaAutoIdentify)
             {
-                var searchResults = await GetSearchResults(info, sceneType, cancellationToken).ConfigureAwait(false);
-                if (searchResults.Any())
-                {
-                    searchResults.First().ProviderIds.TryGetValue(Plugin.Instance.Name, out curID);
-                }
+                curID = await FindID(info, prefixID, searchURL, cancellationToken).ConfigureAwait(false);
             }
 
             if (string.IsNullOrEmpty(curID))
