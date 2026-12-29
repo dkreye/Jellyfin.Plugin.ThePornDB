@@ -1,0 +1,68 @@
+ThePornDB-Plugin für Jellyfin+
+==============================
+
+Fork von https://github.com/ThePornDatabase/Jellyfin.Plugin.ThePornDB
+Branch: jellyfin-plus (main bleibt eine Kopie des Originals)
+Nur für Jellyfin 12.4, nicht für Emby.
+
+
+INSTALLATION
+------------
+
+1. Ist das originale Plugin installiert: deinstallieren und Jellyfin neu
+   starten. Beide haben dieselbe Kennung.
+2. Dashboard -> Plugins -> Repositories verwalten, neues Repository:
+
+   https://raw.githubusercontent.com/dkreye/Jellyfin.Plugin.ThePornDB/jellyfin-plus/manifest-plus.json
+
+3. "ThePornDB" installieren und Jellyfin neu starten.
+4. In den Einstellungen des Plugins den Token eintragen.
+5. In der Bibliothek ThePornDB als Quelle für Metadaten und Bilder
+   einschalten.
+
+Einstellungen des Plugins:
+
+  Token                  Pflicht, API-Token von theporndb.net
+  Parental Rating        Altersfreigabe jedes Treffers, wird <mpaa>.
+                         Vorgabe XXX, leer = keine
+  Genre                  zusätzliches Genre jedes Treffers.
+                         Vorgabe Porno, leer = keins
+  Tag Style              Vorgabe Tag (Tags statt Genres)
+  Studio Style           Vorgabe Site (nur die Site als Studio)
+  Create Studio          Vorgabe an: <set> mit der Sammlung des Studios
+  Collections
+  Collection Aliases     Fasst Studios zusammen, eine Zuordnung je Zeile:
+                         Muster:Name, zum Beispiel Blacked.*:Blacked
+  Use File Path,         Vorgabe an, Erkennung über Dateiname und
+  Use OSHash             Datei-Hash
+
+Wie viele Titel eine Sammlung braucht, bestimmt die Bibliothek
+("Sammlungen erst ab dieser Anzahl von Titeln anlegen").
+
+Neue Version veröffentlichen: Nummer in ThePornDB.csproj
+(AssemblyVersion und FileVersion) erhöhen und auf jellyfin-plus pushen.
+Release und Eintrag in manifest-plus.json entstehen von selbst.
+
+
+ANPASSUNGEN IM FORK
+-------------------
+
+Treffer
+- Automatisch zählen nur sichere Treffer: gleicher Datei-Hash oder
+  gleiche Site und gleiches Datum und dazu Titel oder ein Darsteller.
+  Das Original nimmt den ersten Suchtreffer.
+
+Sammlungen
+- Jeder Treffer nennt die Sammlung seines Studios. Jellyfin+ schreibt sie
+  als <set> in die NFO. Das ersetzt die geplante Aufgabe des Originals.
+- Ähnliche Studios lassen sich über Aliase zusammenfassen.
+
+Metadaten
+- Altersfreigabe und zusätzliches Genre sind einstellbar, im Original
+  steht die Altersfreigabe fest auf XXX.
+- Geänderte Vorgaben: Erkennung über Dateiname und Hash an, Tags statt
+  Genres, nur die Site als Studio.
+
+Sonstiges
+- Die Einstellungsseite zeigt bei "Disable Genres" den richtigen Wert.
+- Eigene Veröffentlichungen, getrennt von denen des Originals.
