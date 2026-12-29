@@ -48,6 +48,9 @@ namespace ThePornDB.Models
         [JsonProperty(PropertyName = "background_back")]
         public Image BackgroundBack { get; set; }
 
+        [JsonProperty(PropertyName = "hashes")]
+        public List<Hash> Hashes { get; set; }
+
         [JsonProperty(PropertyName = "posters")]
         public Image Posters { get; set; }
     }
