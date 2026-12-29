@@ -75,7 +75,7 @@ namespace ThePornDB.Providers
                 return result;
             }
 
-            var (prefixID, searchURL, sceneURL) = GetSettings(sceneType);
+            var prefixID = GetSettings(sceneType).PrefixID;
 
             var curID = searchInfo.Name.GetAttributeValue("theporndbid") ?? searchInfo.Name.GetAttributeValue("TPDBID");
             if (string.IsNullOrEmpty(curID))
@@ -121,7 +121,7 @@ namespace ThePornDB.Providers
                     result.Add(new RemoteSearchResult
                     {
                         ProviderIds = { { Plugin.Instance.Name, curID.StartsWith(prefixID, StringComparison.OrdinalIgnoreCase) ? curID : prefixID + curID } },
-                        Name = sceneData.Item.Name,
+                        Name = MetadataAPI.GetNameWithSite(sceneData.Item.Name, sceneData.Item.Studios.FirstOrDefault()),
                         ImageUrl = sceneImages?.Where(o => o.Type == ImageType.Primary).FirstOrDefault()?.Url,
                         PremiereDate = sceneData.Item.PremiereDate,
                     });
@@ -150,7 +150,7 @@ namespace ThePornDB.Providers
 
             try
             {
-                result = await MetadataAPI.SceneSearch(searchTitle, oshash, searchInfo.Year, searchURL, prefixID, cancellationToken).ConfigureAwait(false);
+                result = await MetadataAPI.SceneSearch(new CertainMatch(searchInfo, oshash), searchTitle, oshash, searchInfo.Year, sceneType, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -166,18 +166,48 @@ namespace ThePornDB.Providers
                         scene.ProductionYear = scene.PremiereDate.Value.Year;
                     }
                 }
-
-                switch (Plugin.Instance.Configuration.OrderStyle)
-                {
-                    case OrderStyle.Default:
-                        break;
-                    case OrderStyle.DistanceByTitle:
-                        result = result.OrderByDescending(o => 100 - LevenshteinDistance.Calculate(searchTitle, o.Name, StringComparison.OrdinalIgnoreCase)).ToList();
-                        break;
-                }
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Finds the ID without a user who picks one, so only a certain match counts.
+        /// </summary>
+        private static async Task<string> FindID(MovieInfo info, string prefixID, string searchURL, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrEmpty(info.Name) || string.IsNullOrEmpty(Plugin.Instance.Configuration.MetadataAPIToken))
+            {
+                return null;
+            }
+
+            var givenID = info.Name.GetAttributeValue("theporndbid") ?? info.Name.GetAttributeValue("TPDBID");
+            if (!string.IsNullOrEmpty(givenID))
+            {
+                return prefixID + givenID;
+            }
+
+            var hasPath = !string.IsNullOrEmpty(info.Path);
+            var oshash = hasPath && Plugin.Instance.Configuration.UseOSHash ? OpenSubtitlesHash.ComputeHash(info.Path) : string.Empty;
+            var title = hasPath && Plugin.Instance.Configuration.UseFilePath ? info.Path : info.Name;
+            var check = new CertainMatch(info, oshash);
+
+            try
+            {
+                var (_, match) = await MetadataAPI.SearchMatch(check, title, oshash, info.Year, searchURL, cancellationToken).ConfigureAwait(false);
+                if (match.HasValue)
+                {
+                    return prefixID + match.Value.UUID;
+                }
+
+                Logger.Info($"No certain match under {searchURL.Split('?')[0]} for \"{info.Path ?? info.Name}\"");
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"Search error: \"{e}\"");
+            }
+
+            return null;
         }
 
         public static async Task<MetadataResult<Movie>> GetMetadata(MovieInfo info, SceneType sceneType, CancellationToken cancellationToken)
@@ -204,11 +234,7 @@ namespace ThePornDB.Providers
             info.ProviderIds.TryGetValue(Plugin.Instance.Name, out var curID);
             if (string.IsNullOrEmpty(curID) && !Plugin.Instance.Configuration.DisableMediaAutoIdentify)
             {
-                var searchResults = await GetSearchResults(info, sceneType, cancellationToken).ConfigureAwait(false);
-                if (searchResults.Any())
-                {
-                    searchResults.First().ProviderIds.TryGetValue(Plugin.Instance.Name, out curID);
-                }
+                curID = await FindID(info, prefixID, searchURL, cancellationToken).ConfigureAwait(false);
             }
 
             if (string.IsNullOrEmpty(curID))

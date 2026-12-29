@@ -63,9 +63,70 @@ namespace ThePornDB.Providers
             return json;
         }
 
-        public static async Task<List<RemoteSearchResult>> SceneSearch(string searchTitle, string oshash, int? year, string url, string prefixID, CancellationToken cancellationToken)
+        internal static async Task<List<RemoteSearchResult>> SceneSearch(CertainMatch check, string searchTitle, string oshash, int? year, SceneType sceneType, CancellationToken cancellationToken)
         {
             var result = new List<RemoteSearchResult>();
+            var (prefixID, url, _) = Base.GetSettings(sceneType);
+            var (found, match) = await SearchMatch(check, searchTitle, oshash, year, url, cancellationToken).ConfigureAwait(false);
+
+            // With a certain match, all others are wrong. A name with site and date is that of a scene, so movies and JAV only add wrong ones.
+            IEnumerable<Scene> scenes = match.HasValue ? new[] { match.Value }
+                : sceneType != SceneType.Scene && check.SiteAndDate != null ? Array.Empty<Scene>()
+                : found.GroupBy(o => o.UUID).Select(o => o.First()).Where(o => !check.IsOtherPart(o));
+            if (Plugin.Instance.Configuration.OrderStyle == OrderStyle.DistanceByTitle)
+            {
+                scenes = scenes.OrderBy(o => LevenshteinDistance.Calculate(searchTitle, o.Title, StringComparison.OrdinalIgnoreCase));
+            }
+
+            foreach (var searchResult in scenes)
+            {
+                result.Add(new RemoteSearchResult
+                {
+                    ProviderIds = { { Plugin.Instance.Name, prefixID + searchResult.UUID } },
+                    Name = GetNameWithSite(searchResult.Title, searchResult.Site.Name),
+                    ImageUrl = searchResult.Poster,
+                    PremiereDate = searchResult.Date,
+                });
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets the name for the list a user picks from. The same video may be on several sites.
+        /// </summary>
+        /// <param name="title">The title.</param>
+        /// <param name="site">The site, or null.</param>
+        /// <returns>The name.</returns>
+        public static string GetNameWithSite(string title, string site)
+            => string.IsNullOrWhiteSpace(site) ? title : $"{title} [{site}]";
+
+        /// <summary>
+        /// Searches, and once more for the site and the date if nothing on that site was found.
+        /// </summary>
+        /// <param name="check">Knows the certain match.</param>
+        /// <param name="searchTitle">The text to search for.</param>
+        /// <param name="oshash">The hash of the file, or an empty string.</param>
+        /// <param name="year">The year.</param>
+        /// <param name="url">The URL for the search.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>All results, and the certain match or null.</returns>
+        internal static async Task<(List<Scene> Results, Scene? Match)> SearchMatch(CertainMatch check, string searchTitle, string oshash, int? year, string url, CancellationToken cancellationToken)
+        {
+            var results = await SearchScenes(searchTitle, oshash, year, url, cancellationToken).ConfigureAwait(false);
+            var match = check.Find(results);
+            if (!check.IsOnSite(match) && check.SiteAndDate != null)
+            {
+                results.AddRange(await SearchScenes(check.SiteAndDate, string.Empty, null, url, cancellationToken).ConfigureAwait(false));
+                match = check.Find(results);
+            }
+
+            return (results, match);
+        }
+
+        public static async Task<List<Scene>> SearchScenes(string searchTitle, string oshash, int? year, string url, CancellationToken cancellationToken)
+        {
+            var result = new List<Scene>();
             if (string.IsNullOrEmpty(searchTitle))
             {
                 return result;
@@ -78,21 +139,7 @@ namespace ThePornDB.Providers
                 return result;
             }
 
-            var data = http["data"].ToString();
-            var searchResults = JsonConvert.DeserializeObject<List<Scene>>(data);
-
-            foreach (var searchResult in searchResults)
-            {
-                result.Add(new RemoteSearchResult
-                {
-                    ProviderIds = { { Plugin.Instance.Name, prefixID + searchResult.UUID } },
-                    Name = searchResult.Title,
-                    ImageUrl = searchResult.Poster,
-                    PremiereDate = searchResult.Date,
-                });
-            }
-
-            return result;
+            return JsonConvert.DeserializeObject<List<Scene>>(http["data"].ToString());
         }
 
         public static async Task<MetadataResult<Movie>> SceneUpdate(string sceneID, CancellationToken cancellationToken, bool addCollectionOnSite = false)
