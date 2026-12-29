@@ -255,7 +255,10 @@ namespace ThePornDB.Providers
             if (result.HasMetadata)
             {
                 result.Item.ProviderIds.Add(Plugin.Instance.Name, curID);
-                result.Item.OfficialRating = "XXX";
+                if (!string.IsNullOrWhiteSpace(Plugin.Instance.Configuration.OfficialRating))
+                {
+                    result.Item.OfficialRating = Plugin.Instance.Configuration.OfficialRating.Trim();
+                }
 
                 if (result.Item.PremiereDate.HasValue)
                 {
@@ -325,6 +328,12 @@ namespace ThePornDB.Providers
                         result.Item.Genres = Array.Empty<string>();
                         result.Item.Tags = tags.ToArray();
                         break;
+                }
+
+                // Does nothing if the item already has it
+                if (!string.IsNullOrWhiteSpace(Plugin.Instance.Configuration.Genre))
+                {
+                    result.Item.AddGenre(Plugin.Instance.Configuration.Genre.Trim());
                 }
 
                 if (result.People.Count > 0)

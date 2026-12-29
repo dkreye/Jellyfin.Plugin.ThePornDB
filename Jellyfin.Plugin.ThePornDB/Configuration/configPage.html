@@ -40,6 +40,16 @@
                             <option value="Disabled">Disabled</option>
                         </select>
                     </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="OfficialRating">Parental Rating</label>
+                        <input id="OfficialRating" name="OfficialRating" type="text" is="emby-input" />
+                        <div class="fieldDescription">Every matched item gets this rating, which also is written to its NFO as <code>mpaa</code>. Leave empty for none.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="Genre">Genre</label>
+                        <input id="Genre" name="Genre" type="text" is="emby-input" />
+                        <div class="fieldDescription">Every matched item gets this genre in addition, which also is written to its NFO. Leave empty for none.</div>
+                    </div>
                     <div class="checkboxContainer checkboxContainer-withDescripton">
                         <label class="emby-checkbox-label">
                             <input id="AddCollectionOnSite" name="AddCollectionOnSite" type="checkbox" is="emby-checkbox" />
@@ -192,6 +202,8 @@
                     $('#UseOSHash').prop('checked', config.UseOSHash);
                     $('#OrderStyle').val(config.OrderStyle).change();
                     $('#TagStyle').val(config.TagStyle).change();
+                    $('#OfficialRating').val(config.OfficialRating).change();
+                    $('#Genre').val(config.Genre).change();
                     $('#AddCollectionOnSite').prop('checked', config.AddCollectionOnSite);
                     $('#CreateStudioCollections').prop('checked', config.CreateStudioCollections);
                     $('#CollectionType').val(config.CollectionType).change();
@@ -225,6 +237,8 @@
                     config.UseOSHash = $('#UseOSHash').prop('checked');
                     config.OrderStyle = $('#OrderStyle').val();
                     config.TagStyle = $('#TagStyle').val();
+                    config.OfficialRating = $('#OfficialRating').val().trim();
+                    config.Genre = $('#Genre').val().trim();
                     config.AddCollectionOnSite = $('#AddCollectionOnSite').prop('checked');
                     config.CreateStudioCollections = $('#CreateStudioCollections').prop('checked');
                     config.CollectionType = $('#CollectionType').val();

@@ -78,6 +78,9 @@ namespace ThePornDB.Configuration
             this.OrderStyle = OrderStyle.Default;
             this.TagStyle = TagStyle.Tag;
 
+            this.OfficialRating = "XXX";
+            this.Genre = "Porno";
+
             this.AddCollectionOnSite = false;
 
             this.CreateStudioCollections = true;
@@ -121,6 +124,16 @@ namespace ThePornDB.Configuration
         public OrderStyle OrderStyle { get; set; }
 
         public TagStyle TagStyle { get; set; }
+
+        /// <summary>
+        /// Gets or sets the parental rating of every match, none if empty.
+        /// </summary>
+        public string OfficialRating { get; set; }
+
+        /// <summary>
+        /// Gets or sets the genre every match gets in addition, none if empty.
+        /// </summary>
+        public string Genre { get; set; }
 
         public bool AddCollectionOnSite { get; set; }
 
