@@ -294,6 +294,18 @@ namespace ThePornDB.Providers
                     result.Item.Studios = studios.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
                 }
 
+#if !__EMBY__
+                // Jellyfin+ writes it to the NFO
+                var configuration = Plugin.Instance.Configuration;
+                var studio = result.Item.Studios.FirstOrDefault(o => !string.IsNullOrWhiteSpace(o));
+                if (configuration.CreateStudioCollections
+                    && studio != null
+                    && (configuration.CollectionType == CollectionType.All || curID.StartsWith(GetSettings((SceneType)configuration.CollectionType).PrefixID, StringComparison.OrdinalIgnoreCase)))
+                {
+                    result.Item.CollectionName = new CollectionAliases(configuration.CollectionAliases).GetName(studio);
+                }
+#endif
+
                 var tags = new List<string>();
                 if (result.Item.Genres.Length > 0)
                 {

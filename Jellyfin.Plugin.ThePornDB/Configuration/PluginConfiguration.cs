@@ -80,7 +80,6 @@ namespace ThePornDB.Configuration
 
             this.AddCollectionOnSite = false;
 
-            this.CollectionMinSize = 0;
             this.CreateStudioCollections = true;
             this.CollectionType = CollectionType.All;
             this.CollectionAliases = string.Empty;
@@ -124,8 +123,6 @@ namespace ThePornDB.Configuration
         public TagStyle TagStyle { get; set; }
 
         public bool AddCollectionOnSite { get; set; }
-
-        public int CollectionMinSize { get; set; }
 
         public bool CreateStudioCollections { get; set; }
 
