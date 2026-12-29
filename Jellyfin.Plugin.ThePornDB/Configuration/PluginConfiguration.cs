@@ -78,7 +78,7 @@ namespace ThePornDB.Configuration
             this.OrderStyle = OrderStyle.Default;
             this.TagStyle = TagStyle.Tag;
 
-            this.OfficialRating = "X";
+            this.OfficialRating = "XXX";
             this.Genre = "Porno";
 
             this.AddCollectionOnSite = false;
