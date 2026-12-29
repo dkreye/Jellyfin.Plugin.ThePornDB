@@ -46,15 +46,12 @@
                             <span>Add Collection on Site</span>
                         </label>
                     </div>
-                    <div class="inputContainer">
-                        <label class="inputLabel inputLabelUnfocused" for="CollectionMinSize">CollectionMinSize</label>
-                        <input id="CollectionMinSize" name="CollectionMinSize" type="number" is="emby-input" min="0" />
-                    </div>
                     <div class="checkboxContainer checkboxContainer-withDescripton">
                         <label class="emby-checkbox-label">
-                            <input id="AddCollectionToCollections" name="AddCollectionToCollections" type="checkbox" is="emby-checkbox" />
-                            <span>Add Collection to Collections</span>
+                            <input id="CreateStudioCollections" name="CreateStudioCollections" type="checkbox" is="emby-checkbox" />
+                            <span>Create collections for studios</span>
                         </label>
+                        <div class="fieldDescription checkboxFieldDescription">Every matched item names the collection of its studio, which also is written to its NFO. The library decides how many items a collection needs. The collections are made after a library scan.</div>
                     </div>
                     <div class="selectContainer">
                         <label class="selectLabel" for="CollectionType">Collection Type</label>
@@ -64,6 +61,11 @@
                             <option value="Movie">Movie</option>
                             <option value="JAV">JAV</option>
                         </select>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CollectionAliases">Collection Aliases</label>
+                        <textarea is="emby-textarea" id="CollectionAliases" class="textarea-mono emby-textarea" rows="8" spellcheck="false" placeholder="Blacked.*:Blacked" style="width: 100%;"></textarea>
+                        <div class="fieldDescription">Puts similar studios into one collection. One mapping per line as <code>pattern:name</code>, for example <code>Blacked.*:Blacked</code>. The pattern is a regular expression or plain text for the whole name of the studio, upper and lower case do not matter. The first match counts.</div>
                     </div>
                     <div class="selectContainer">
                         <label class="selectLabel" for="StudioStyle">Studio Style</label>
@@ -191,9 +193,9 @@
                     $('#OrderStyle').val(config.OrderStyle).change();
                     $('#TagStyle').val(config.TagStyle).change();
                     $('#AddCollectionOnSite').prop('checked', config.AddCollectionOnSite);
-                    $('#CollectionMinSize').val(config.CollectionMinSize).change();
-                    $('#AddCollectionToCollections').prop('checked', config.AddCollectionToCollections);
+                    $('#CreateStudioCollections').prop('checked', config.CreateStudioCollections);
                     $('#CollectionType').val(config.CollectionType).change();
+                    $('#CollectionAliases').val(config.CollectionAliases).change();
                     $('#StudioStyle').val(config.StudioStyle).change();
                     $('#UseCustomTitle').prop('checked', config.UseCustomTitle);
                     $('#CustomTitle').val(config.CustomTitle).change();
@@ -224,9 +226,9 @@
                     config.OrderStyle = $('#OrderStyle').val();
                     config.TagStyle = $('#TagStyle').val();
                     config.AddCollectionOnSite = $('#AddCollectionOnSite').prop('checked');
-                    config.CollectionMinSize = $('#CollectionMinSize').val();
-                    config.AddCollectionToCollections = $('#AddCollectionToCollections').prop('checked');
+                    config.CreateStudioCollections = $('#CreateStudioCollections').prop('checked');
                     config.CollectionType = $('#CollectionType').val();
+                    config.CollectionAliases = $('#CollectionAliases').val();
                     config.StudioStyle = $('#StudioStyle').val();
                     config.UseCustomTitle = $('#UseCustomTitle').prop('checked');
                     config.CustomTitle = $('#CustomTitle').val();

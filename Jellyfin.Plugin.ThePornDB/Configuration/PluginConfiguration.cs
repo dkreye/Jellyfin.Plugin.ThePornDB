@@ -80,9 +80,9 @@ namespace ThePornDB.Configuration
 
             this.AddCollectionOnSite = false;
 
-            this.CollectionMinSize = 0;
-            this.AddCollectionToCollections = true;
+            this.CreateStudioCollections = true;
             this.CollectionType = CollectionType.All;
+            this.CollectionAliases = string.Empty;
 
             this.StudioStyle = StudioStyle.Site;
 
@@ -124,11 +124,14 @@ namespace ThePornDB.Configuration
 
         public bool AddCollectionOnSite { get; set; }
 
-        public int CollectionMinSize { get; set; }
-
-        public bool AddCollectionToCollections { get; set; }
+        public bool CreateStudioCollections { get; set; }
 
         public CollectionType CollectionType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the mappings from studios to collections, one "pattern:name" per line.
+        /// </summary>
+        public string CollectionAliases { get; set; }
 
         public StudioStyle StudioStyle { get; set; }
 
