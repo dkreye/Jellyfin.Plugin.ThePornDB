@@ -336,7 +336,6 @@ namespace ThePornDB.Providers
             {
                 (ImageType.Backdrop, sceneData.Background.Large),
                 (ImageType.Backdrop, sceneData.BackgroundBack.Large),
-                (ImageType.Logo, sceneData.Site.Logo),
             };
 
             string primary = null;

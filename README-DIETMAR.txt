@@ -74,6 +74,8 @@ Metadaten
 - Geänderte Vorgaben: Erkennung über Dateiname und Hash an, Tags statt
   Genres, nur die Site als Studio, eigenes Format für Darsteller
   (Custom Extras) ohne HTML und mit der Biografie vorn.
+- Das Logo der Site wird nicht mehr als clearlogo des Films geladen. Für
+  Sammlungen gibt es das weiterhin.
 
 Sonstiges
 - Die Einstellungsseite erklärt jede Einstellung und zeigt bei "Disable
