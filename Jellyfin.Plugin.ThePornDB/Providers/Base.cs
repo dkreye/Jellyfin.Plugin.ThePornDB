@@ -13,6 +13,12 @@ using ThePornDB.Configuration;
 using ThePornDB.Helpers;
 using ThePornDB.Helpers.Utils;
 
+#if __EMBY__
+using PersonKind = MediaBrowser.Model.Entities.PersonType;
+#else
+using PersonKind = Jellyfin.Data.Enums.PersonKind;
+#endif
+
 namespace ThePornDB.Providers
 {
     public enum SceneType
@@ -228,15 +234,10 @@ namespace ThePornDB.Providers
         {
             var result = new MetadataResult<Movie>()
             {
-                HasMetadata = Plugin.Instance.Configuration.UseUnmatchedTag,
+                HasMetadata = false,
                 Item = new Movie(),
                 People = new List<PersonInfo>(),
             };
-
-            if (Plugin.Instance.Configuration.UseUnmatchedTag && !string.IsNullOrEmpty(Plugin.Instance.Configuration.UnmatchedTag))
-            {
-                result.Item.Genres = new string[] { Plugin.Instance.Configuration.UnmatchedTag };
-            }
 
             if (info == null)
             {
@@ -256,7 +257,6 @@ namespace ThePornDB.Providers
                 return result;
             }
 
-            result.HasMetadata = false;
             try
             {
                 result = await MetadataAPI.SceneUpdate(curID, cancellationToken, Plugin.Instance.Configuration.AddCollectionOnSite).ConfigureAwait(false);
@@ -367,12 +367,13 @@ namespace ThePornDB.Providers
 
                 if (Plugin.Instance.Configuration.UseCustomTitle)
                 {
+                    var actors = result.People.Where(o => o.Type == PersonKind.Actor);
                     var parameters = new Dictionary<string, object>()
                     {
                         { "{title}", result.Item.Name },
                         { "{studio}", result.Item.Studios.FirstOrDefault() ?? string.Empty },
                         { "{studios}", string.Join(", ", result.Item.Studios) },
-                        { "{actors}", string.Join(", ", result.People.Select(o => o.Name)) },
+                        { "{actors}", string.Join(", ", actors.Select(o => o.Name)) },
 #if __EMBY__
                         { "{release_date}", result.Item.PremiereDate.HasValue ? result.Item.PremiereDate.Value.DateTime.ToString("yyyy-MM-dd") : string.Empty },
 #else
@@ -383,10 +384,6 @@ namespace ThePornDB.Providers
                     result.Item.Name = parameters.Aggregate(GetTitleFormat(curID), (current, parameter) => current.Replace(parameter.Key, parameter.Value.ToString()));
                     result.Item.Name = string.Join(" ", result.Item.Name.Split(Separator, StringSplitOptions.RemoveEmptyEntries));
                 }
-            }
-            else
-            {
-                result.HasMetadata = Plugin.Instance.Configuration.UseUnmatchedTag;
             }
 
             return result;

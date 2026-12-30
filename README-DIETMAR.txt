@@ -67,10 +67,13 @@ Metadaten
 - Altersfreigabe und zusätzliches Genre sind einstellbar, im Original
   steht die Altersfreigabe fest auf XXX.
 - Eigene Titel-Muster für Szenen, Filme und JAV, im Original gibt es
-  nur eines für alle.
+  nur eines für alle. {actors} nennt nur Schauspieler.
 - Geänderte Vorgaben: Erkennung über Dateiname und Hash an, Tags statt
-  Genres, nur die Site als Studio.
+  Genres, nur die Site als Studio, eigenes Format für Darsteller
+  (Custom Extras) ohne HTML und mit der Biografie vorn.
 
 Sonstiges
-- Die Einstellungsseite zeigt bei "Disable Genres" den richtigen Wert.
+- Die Einstellungsseite erklärt jede Einstellung und zeigt bei "Disable
+  Genres" den richtigen Wert.
+- "Unmatched Tag" des Originals gibt es nicht mehr.
 - Eigene Veröffentlichungen, getrennt von denen des Originals.
