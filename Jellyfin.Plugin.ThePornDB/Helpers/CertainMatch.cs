@@ -18,6 +18,8 @@ namespace ThePornDB.Helpers
     {
         private const double MinSimilarity = 0.6;
 
+        private const int SameSite = 3;
+
         // "Site - 2016-10-20 - {Performer, Performer} - Title" or similar
         private static readonly Regex DatedName = new Regex(@"^(?<site>.*?)[\s._-]*(?<!\d)(?<date>(?:19|20)\d{2}[-._ ]\d{2}[-._ ]\d{2})(?!\d)[\s._-]*(?<rest>.*)$", RegexOptions.Compiled);
 
@@ -85,39 +87,30 @@ namespace ThePornDB.Helpers
         /// <returns>The match, or null if none is certain.</returns>
         public Scene? Find(IReadOnlyCollection<Scene> results)
         {
-            if (!string.IsNullOrEmpty(this.oshash))
-            {
-                foreach (var result in results)
-                {
-                    if (result.Hashes?.Any(o => string.Equals(o.Type, "OSHASH", StringComparison.OrdinalIgnoreCase) && string.Equals(o.Value, this.oshash, StringComparison.OrdinalIgnoreCase)) == true)
-                    {
-                        return result;
-                    }
-                }
-            }
+            var unique = results.GroupBy(o => o.UUID).Select(o => o.First()).ToList();
 
-            List<Scene> certain;
-            if (this.date.HasValue)
-            {
-                // Some sites have several releases on one day
-                var sameDay = results
-                    .Where(o => o.Date?.Date == this.date && this.IsSite(o.Site))
-                    .Select(o => (Scene: o, Similarity: this.GetSimilarity(o.Title)))
-                    .OrderByDescending(o => o.Similarity)
-                    .ToList();
-                certain = sameDay.Count > 0 && sameDay[0].Similarity >= MinSimilarity
-                    ? new List<Scene> { sameDay[0].Scene }
-                    : sameDay.Select(o => o.Scene).Where(this.HasPerformer).ToList();
-            }
-            else
-            {
-                certain = results
-                    .Where(o => this.titles.Contains(Normalize(o.Title)) && (!this.year.HasValue || !o.Date.HasValue || o.Date.Value.Year == this.year))
-                    .ToList();
-            }
+            // The same video may be on several sites, then the one in the file name counts
+            var sameFile = unique
+                .Where(this.HasHash)
+                .OrderByDescending(o => this.GetSiteRank(o.Site))
+                .ThenByDescending(o => o.Date?.Date == this.date)
+                .ThenByDescending(o => this.GetSimilarity(o.Title))
+                .Select(o => (Scene?)o)
+                .FirstOrDefault();
+            var sameName = this.FindByName(unique);
 
-            return certain.Count == 1 ? certain[0] : (Scene?)null;
+            return sameFile.HasValue && (!sameName.HasValue || this.GetSiteRank(sameName.Value.Site) <= this.GetSiteRank(sameFile.Value.Site))
+                ? sameFile
+                : sameName;
         }
+
+        /// <summary>
+        /// Gets a value indicating whether the match is on the site in the file name itself, so that no other one can fit better.
+        /// </summary>
+        /// <param name="match">The match.</param>
+        /// <returns><c>true</c> if it is.</returns>
+        public bool IsOnSite(Scene? match)
+            => match.HasValue && this.GetSiteRank(match.Value.Site) == SameSite;
 
         private static string Normalize(string text)
             => new string((text ?? string.Empty)
@@ -129,14 +122,61 @@ namespace ThePornDB.Helpers
         private static bool IsPartOf(string part, string text, int minLength)
             => part.Length >= minLength && text.Contains(part, StringComparison.Ordinal);
 
-        private bool IsSite(Site result)
-        {
-            var own = new[] { this.site, this.aliases.GetName(this.site) }.Select(Normalize).ToList();
+        private bool HasHash(Scene result)
+            => !string.IsNullOrEmpty(this.oshash)
+                && result.Hashes?.Any(o => string.Equals(o.Type, "OSHASH", StringComparison.OrdinalIgnoreCase) && string.Equals(o.Value, this.oshash, StringComparison.OrdinalIgnoreCase)) == true;
 
-            return new[] { result.Name, result.Parent?.Name, result.Network?.Name }
-                .Where(o => !string.IsNullOrEmpty(o))
-                .SelectMany(o => new[] { Normalize(o), Normalize(this.aliases.GetName(o)) })
-                .Any(o => own.Any(i => i == o || IsPartOf(i, o, 4) || IsPartOf(o, i, 4)));
+        private Scene? FindByName(IReadOnlyCollection<Scene> results)
+        {
+            List<Scene> certain;
+            if (this.date.HasValue)
+            {
+                // Some sites have several releases on one day
+                var sameDay = results
+                    .Where(o => o.Date?.Date == this.date)
+                    .Select(o => (Scene: o, Similarity: this.GetSimilarity(o.Title), Rank: this.GetSiteRank(o.Site)))
+                    .Where(o => o.Rank > 0)
+                    .OrderByDescending(o => o.Similarity)
+                    .ThenByDescending(o => o.Rank)
+                    .ToList();
+                if (sameDay.Count > 0 && sameDay[0].Similarity >= MinSimilarity)
+                {
+                    return sameDay[0].Scene;
+                }
+
+                var samePerformer = sameDay.Where(o => this.HasPerformer(o.Scene)).ToList();
+                certain = samePerformer.Where(o => o.Rank == samePerformer.Max(i => i.Rank)).Select(o => o.Scene).ToList();
+            }
+            else
+            {
+                certain = results
+                    .Where(o => this.titles.Contains(Normalize(o.Title)) && (!this.year.HasValue || !o.Date.HasValue || o.Date.Value.Year == this.year))
+                    .ToList();
+            }
+
+            return certain.Count == 1 ? certain[0] : (Scene?)null;
+        }
+
+        /// <summary>
+        /// Gets how well the site fits the one in the file name: the same, a similar one or an alias, only that of its network, or 0.
+        /// </summary>
+        private int GetSiteRank(Site result)
+        {
+            var own = Normalize(this.site);
+            if (own.Length == 0)
+            {
+                return 0;
+            }
+
+            return own == Normalize(result.Name) ? SameSite
+                : IsSimilar(result.Name) ? 2
+                : IsSimilar(result.Parent?.Name) || IsSimilar(result.Network?.Name) ? 1
+                : 0;
+
+            bool IsSimilar(string name)
+                => !string.IsNullOrEmpty(name)
+                    && new[] { name, this.aliases.GetName(name) }.Select(Normalize).Any(o =>
+                        new[] { own, Normalize(this.aliases.GetName(this.site)) }.Any(i => i == o || IsPartOf(i, o, 4) || IsPartOf(o, i, 4)));
         }
 
         private double GetSimilarity(string title)

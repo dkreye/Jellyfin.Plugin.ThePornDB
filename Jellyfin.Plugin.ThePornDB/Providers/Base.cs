@@ -209,10 +209,12 @@ namespace ThePornDB.Providers
 
             try
             {
-                var match = check.Find(await MetadataAPI.SearchScenes(title, oshash, info.Year, searchURL, cancellationToken).ConfigureAwait(false));
-                if (!match.HasValue && check.SiteAndDate != null)
+                var results = await MetadataAPI.SearchScenes(title, oshash, info.Year, searchURL, cancellationToken).ConfigureAwait(false);
+                var match = check.Find(results);
+                if (!check.IsOnSite(match) && check.SiteAndDate != null)
                 {
-                    match = check.Find(await MetadataAPI.SearchScenes(check.SiteAndDate, string.Empty, null, searchURL, cancellationToken).ConfigureAwait(false));
+                    results.AddRange(await MetadataAPI.SearchScenes(check.SiteAndDate, string.Empty, null, searchURL, cancellationToken).ConfigureAwait(false));
+                    match = check.Find(results);
                 }
 
                 if (match.HasValue)
