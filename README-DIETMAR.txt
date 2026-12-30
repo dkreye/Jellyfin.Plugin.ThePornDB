@@ -33,6 +33,12 @@ Einstellungen des Plugins:
   Collections
   Collection Aliases     Fasst Studios zusammen, eine Zuordnung je Zeile:
                          Muster:Name, zum Beispiel Blacked.*:Blacked
+  Use Custom Title       Eigene Titel-Muster, getrennt für Szenen, Filme
+  Format                 und JAV. Vorgabe für Szenen {title} [{studio}],
+                         sonst {title}. Ein leeres Feld nimmt die
+                         Vorgabe.
+                         Platzhalter: {title}, {studio}, {studios},
+                         {actors}, {release_date}
   Use File Path,         Vorgabe an, Erkennung über Dateiname und
   Use OSHash             Datei-Hash
 
@@ -60,6 +66,8 @@ Sammlungen
 Metadaten
 - Altersfreigabe und zusätzliches Genre sind einstellbar, im Original
   steht die Altersfreigabe fest auf XXX.
+- Eigene Titel-Muster für Szenen, Filme und JAV, im Original gibt es
+  nur eines für alle.
 - Geänderte Vorgaben: Erkennung über Dateiname und Hash an, Tags statt
   Genres, nur die Site als Studio.
 

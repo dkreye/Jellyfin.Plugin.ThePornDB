@@ -365,12 +365,12 @@ namespace ThePornDB.Providers
                     other.OrderBy(o => o.Name).ToList().ForEach(o => result.AddPerson(o));
                 }
 
-                if (Plugin.Instance.Configuration.UseCustomTitle && !string.IsNullOrEmpty(Plugin.Instance.Configuration.CustomTitle))
+                if (Plugin.Instance.Configuration.UseCustomTitle)
                 {
                     var parameters = new Dictionary<string, object>()
                     {
                         { "{title}", result.Item.Name },
-                        { "{studio}", result.Item.Studios.First() },
+                        { "{studio}", result.Item.Studios.FirstOrDefault() ?? string.Empty },
                         { "{studios}", string.Join(", ", result.Item.Studios) },
                         { "{actors}", string.Join(", ", result.People.Select(o => o.Name)) },
 #if __EMBY__
@@ -380,7 +380,7 @@ namespace ThePornDB.Providers
 #endif
                     };
 
-                    result.Item.Name = parameters.Aggregate(Plugin.Instance.Configuration.CustomTitle, (current, parameter) => current.Replace(parameter.Key, parameter.Value.ToString()));
+                    result.Item.Name = parameters.Aggregate(GetTitleFormat(curID), (current, parameter) => current.Replace(parameter.Key, parameter.Value.ToString()));
                     result.Item.Name = string.Join(" ", result.Item.Name.Split(Separator, StringSplitOptions.RemoveEmptyEntries));
                 }
             }
@@ -390,6 +390,17 @@ namespace ThePornDB.Providers
             }
 
             return result;
+        }
+
+        private static string GetTitleFormat(string id)
+        {
+            var configuration = Plugin.Instance.Configuration;
+            var (format, defaultFormat) = IsType(SceneType.Movie) ? (configuration.CustomTitleMovie, PluginConfiguration.DefaultTitle)
+                : IsType(SceneType.JAV) ? (configuration.CustomTitleJAV, PluginConfiguration.DefaultTitle)
+                : (configuration.CustomTitle, PluginConfiguration.DefaultTitleScene);
+            return string.IsNullOrWhiteSpace(format) ? defaultFormat : format;
+
+            bool IsType(SceneType type) => id.StartsWith(GetSettings(type).PrefixID, StringComparison.OrdinalIgnoreCase);
         }
 
         public static async Task<IEnumerable<RemoteImageInfo>> GetImages(BaseItem item, CancellationToken cancellationToken)

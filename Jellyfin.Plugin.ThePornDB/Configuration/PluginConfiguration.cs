@@ -68,6 +68,16 @@ namespace ThePornDB.Configuration
     public class PluginConfiguration : BasePluginConfiguration
     {
 #endif
+        /// <summary>
+        /// The default format of the titles of scenes.
+        /// </summary>
+        public const string DefaultTitleScene = "{title} [{studio}]";
+
+        /// <summary>
+        /// The default format of the titles of movies and JAV.
+        /// </summary>
+        public const string DefaultTitle = "{title}";
+
         public PluginConfiguration()
         {
             this.MetadataAPIToken = string.Empty;
@@ -90,7 +100,9 @@ namespace ThePornDB.Configuration
             this.StudioStyle = StudioStyle.Site;
 
             this.UseCustomTitle = false;
-            this.CustomTitle = "{studio}: {title} ({actors})";
+            this.CustomTitle = DefaultTitleScene;
+            this.CustomTitleMovie = DefaultTitle;
+            this.CustomTitleJAV = DefaultTitle;
 
             this.UseUnmatchedTag = false;
             this.UnmatchedTag = "Missing From ThePornDB";
@@ -150,7 +162,20 @@ namespace ThePornDB.Configuration
 
         public bool UseCustomTitle { get; set; }
 
+        /// <summary>
+        /// Gets or sets the format of the titles of scenes, the default if empty.
+        /// </summary>
         public string CustomTitle { get; set; }
+
+        /// <summary>
+        /// Gets or sets the format of the titles of movies, the default if empty.
+        /// </summary>
+        public string CustomTitleMovie { get; set; }
+
+        /// <summary>
+        /// Gets or sets the format of the titles of JAV, the default if empty.
+        /// </summary>
+        public string CustomTitleJAV { get; set; }
 
         public bool UseUnmatchedTag { get; set; }
 

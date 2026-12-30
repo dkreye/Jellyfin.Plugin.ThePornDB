@@ -93,8 +93,19 @@
                         </label>
                     </div>
                     <div class="inputContainer">
-                        <label class="inputLabel inputLabelUnfocused" for="CustomTitle">Custom Title Format</label>
+                        <label class="inputLabel inputLabelUnfocused" for="CustomTitle">Custom Title Format of Scenes</label>
                         <input id="CustomTitle" name="CustomTitle" type="text" is="emby-input" />
+                        <div class="fieldDescription">Default: <code>{title} [{studio}]</code>. Placeholders: <code>{title}</code>, <code>{studio}</code>, <code>{studios}</code>, <code>{actors}</code>, <code>{release_date}</code></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CustomTitleMovie">Custom Title Format of Movies</label>
+                        <input id="CustomTitleMovie" name="CustomTitleMovie" type="text" is="emby-input" />
+                        <div class="fieldDescription">Default: <code>{title}</code></div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="CustomTitleJAV">Custom Title Format of JAV</label>
+                        <input id="CustomTitleJAV" name="CustomTitleJAV" type="text" is="emby-input" />
+                        <div class="fieldDescription">Default: <code>{title}</code></div>
                     </div>
                     <div class="checkboxContainer checkboxContainer-withDescripton">
                         <label class="emby-checkbox-label">
@@ -211,6 +222,8 @@
                     $('#StudioStyle').val(config.StudioStyle).change();
                     $('#UseCustomTitle').prop('checked', config.UseCustomTitle);
                     $('#CustomTitle').val(config.CustomTitle).change();
+                    $('#CustomTitleMovie').val(config.CustomTitleMovie).change();
+                    $('#CustomTitleJAV').val(config.CustomTitleJAV).change();
                     $('#UseUnmatchedTag').prop('checked', config.UseUnmatchedTag);
                     $('#UnmatchedTag').val(config.UnmatchedTag).change();
                     $('#DisableMediaAutoIdentify').prop('checked', config.DisableMediaAutoIdentify)
@@ -246,6 +259,8 @@
                     config.StudioStyle = $('#StudioStyle').val();
                     config.UseCustomTitle = $('#UseCustomTitle').prop('checked');
                     config.CustomTitle = $('#CustomTitle').val();
+                    config.CustomTitleMovie = $('#CustomTitleMovie').val();
+                    config.CustomTitleJAV = $('#CustomTitleJAV').val();
                     config.UseUnmatchedTag = $('#UseUnmatchedTag').prop('checked');
                     config.UnmatchedTag = $('#UnmatchedTag').val();
                     config.DisableMediaAutoIdentify = $('#DisableMediaAutoIdentify').prop('checked');
