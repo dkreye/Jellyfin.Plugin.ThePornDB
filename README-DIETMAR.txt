@@ -79,6 +79,8 @@ Metadaten
 - Geänderte Vorgaben: Erkennung über Dateiname und Hash an, Tags statt
   Genres, nur die Site als Studio, eigenes Format für Darsteller
   (Custom Extras) ohne HTML und mit der Biografie vorn.
+- Als Hintergrundbild (fanart) zählen nur Bilder im Querformat. Bei
+  manchen Titeln steht dort in ThePornDB das Cover.
 - Das Logo der Site wird nicht mehr als clearlogo des Films geladen. Für
   Sammlungen gibt es das weiterhin.
 
