@@ -156,7 +156,7 @@ namespace ThePornDB.Providers
 
             try
             {
-                result = await MetadataAPI.SceneSearch(searchTitle, oshash, searchInfo.Year, searchURL, prefixID, cancellationToken).ConfigureAwait(false);
+                result = await MetadataAPI.SceneSearch(new CertainMatch(searchInfo, oshash), searchTitle, oshash, searchInfo.Year, searchURL, prefixID, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -200,14 +200,7 @@ namespace ThePornDB.Providers
 
             try
             {
-                var results = await MetadataAPI.SearchScenes(title, oshash, info.Year, searchURL, cancellationToken).ConfigureAwait(false);
-                var match = check.Find(results);
-                if (!check.IsOnSite(match) && check.SiteAndDate != null)
-                {
-                    results.AddRange(await MetadataAPI.SearchScenes(check.SiteAndDate, string.Empty, null, searchURL, cancellationToken).ConfigureAwait(false));
-                    match = check.Find(results);
-                }
-
+                var (_, match) = await MetadataAPI.SearchMatch(check, title, oshash, info.Year, searchURL, cancellationToken).ConfigureAwait(false);
                 if (match.HasValue)
                 {
                     return prefixID + match.Value.UUID;

@@ -59,7 +59,8 @@ Treffer
   Das Original nimmt den ersten Suchtreffer.
 - Gibt es dasselbe Video auf mehreren Sites, zählt die Site im Dateinamen,
   auch wenn der Datei-Hash nur bei einer anderen Site eingetragen ist.
-- Beim Identifizieren steht die Site hinter dem Titel.
+- Beim Identifizieren steht die Site hinter dem Titel. Gibt es einen
+  sicheren Treffer, erscheint nur dieser.
 
 Sammlungen
 - Jeder Treffer nennt die Sammlung seines Studios. Jellyfin+ schreibt sie
