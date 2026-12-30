@@ -56,7 +56,10 @@ ANPASSUNGEN IM FORK
 Treffer
 - Automatisch zählen nur sichere Treffer: gleicher Datei-Hash oder
   gleiche Site und gleiches Datum und dazu Titel oder ein Darsteller.
-  Das Original nimmt den ersten Suchtreffer.
+  Ohne Site und Datum müssen Titel und Jahr gleich sein. Das Original
+  nimmt den ersten Suchtreffer.
+- Ein anderer Teil einer Reihe ("Titel 2" statt "Titel") zählt nie, auch
+  nicht bei gleichem Datei-Hash.
 - Gibt es dasselbe Video auf mehreren Sites, zählt die Site im Dateinamen,
   auch wenn der Datei-Hash nur bei einer anderen Site eingetragen ist.
 - Beim Identifizieren steht die Site hinter dem Titel. Gibt es einen

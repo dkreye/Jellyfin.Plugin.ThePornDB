@@ -72,7 +72,7 @@ namespace ThePornDB.Providers
             // With a certain match, all others are wrong. A name with site and date is that of a scene, so movies and JAV only add wrong ones.
             IEnumerable<Scene> scenes = match.HasValue ? new[] { match.Value }
                 : sceneType != SceneType.Scene && check.SiteAndDate != null ? Array.Empty<Scene>()
-                : found.GroupBy(o => o.UUID).Select(o => o.First());
+                : found.GroupBy(o => o.UUID).Select(o => o.First()).Where(o => !check.IsOtherPart(o));
             if (Plugin.Instance.Configuration.OrderStyle == OrderStyle.DistanceByTitle)
             {
                 scenes = scenes.OrderBy(o => LevenshteinDistance.Calculate(searchTitle, o.Title, StringComparison.OrdinalIgnoreCase));

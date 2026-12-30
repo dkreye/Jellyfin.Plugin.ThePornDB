@@ -25,6 +25,15 @@ namespace ThePornDB.Helpers
 
         private static readonly Regex Brackets = new Regex(@"\{[^}]*\}|\[[^\]]*\]", RegexOptions.Compiled);
 
+        // "Title (2022)", whatever comes after it is not part of the title
+        private static readonly Regex NameWithYear = new Regex(@"^(?<title>.*\S)\s*\((?<year>(?:19|20)\d{2})\)", RegexOptions.Compiled);
+
+        private static readonly Regex Word = new Regex(@"\d+|\p{L}+", RegexOptions.Compiled);
+
+        private static readonly string[] PartWords = { "vol", "volume", "part", "teil" };
+
+        private static readonly string[] RomanNumbers = { "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x" };
+
         private readonly string oshash;
 
         private readonly int? year;
@@ -37,6 +46,8 @@ namespace ThePornDB.Helpers
 
         private readonly string[] titles;
 
+        private readonly (string Title, string Number)[] parts;
+
         private readonly CollectionAliases aliases;
 
         /// <summary>
@@ -47,7 +58,6 @@ namespace ThePornDB.Helpers
         public CertainMatch(MovieInfo info, string oshash)
         {
             this.oshash = oshash;
-            this.year = info.Year;
             this.aliases = new CollectionAliases(Plugin.Instance.Configuration.CollectionAliases);
 
             var fileName = string.IsNullOrEmpty(info.Path) ? info.Name : Path.GetFileNameWithoutExtension(info.Path);
@@ -61,11 +71,21 @@ namespace ThePornDB.Helpers
                 fileName = match.Groups["rest"].Value;
             }
 
-            this.titles = new[] { Brackets.Replace(fileName ?? string.Empty, " "), info.Name }
-                .Select(Normalize)
-                .Where(o => o.Length > 0)
-                .Distinct()
+            // The name of an item without its own folder is its title, maybe that of a former wrong match
+            var isFolderName = string.IsNullOrEmpty(info.Path) || string.Equals(info.Name, Path.GetFileName(Path.GetDirectoryName(info.Path)), StringComparison.Ordinal);
+            var names = new[] { fileName, isFolderName ? info.Name : null }
+                .Select(o => Brackets.Replace(o ?? string.Empty, " "))
+                .Select(o => (Name: o, WithYear: NameWithYear.Match(o)))
                 .ToArray();
+            var ownYear = names.Where(o => o.WithYear.Success).Select(o => o.WithYear.Groups["year"].Value).FirstOrDefault();
+            this.year = ownYear is null ? info.Year : int.Parse(ownYear, CultureInfo.InvariantCulture);
+
+            var plainNames = names
+                .Select(o => o.WithYear.Success ? o.WithYear.Groups["title"].Value : o.Name)
+                .Where(o => Normalize(o).Length > 0)
+                .ToArray();
+            this.titles = plainNames.Select(Normalize).Distinct().ToArray();
+            this.parts = plainNames.Select(SplitNumber).ToArray();
         }
 
         /// <summary>
@@ -87,7 +107,7 @@ namespace ThePornDB.Helpers
         /// <returns>The match, or null if none is certain.</returns>
         public Scene? Find(IReadOnlyCollection<Scene> results)
         {
-            var unique = results.GroupBy(o => o.UUID).Select(o => o.First()).ToList();
+            var unique = results.GroupBy(o => o.UUID).Select(o => o.First()).Where(o => !this.IsOtherPart(o)).ToList();
 
             // The same video may be on several sites, then the one in the file name counts
             var sameFile = unique
@@ -111,6 +131,44 @@ namespace ThePornDB.Helpers
         /// <returns><c>true</c> if it is.</returns>
         public bool IsOnSite(Scene? match)
             => match.HasValue && this.GetSiteRank(match.Value.Site) == SameSite;
+
+        /// <summary>
+        /// Checks whether a result only differs in the number, so that it is another movie of the same series.
+        /// Whoever submits hashes takes it if the right one is missing, so the hash only counts together with the date.
+        /// </summary>
+        /// <param name="result">The search result.</param>
+        /// <returns><c>true</c> if it is.</returns>
+        public bool IsOtherPart(Scene result)
+        {
+            var other = SplitNumber(result.Title);
+            var sameTitle = this.parts.Where(o => o.Title.Length > 0 && o.Title == other.Title).ToList();
+            return sameTitle.Count > 0
+                && sameTitle.All(o => o.Number != other.Number)
+                && !(this.date.HasValue && result.Date?.Date == this.date && this.HasHash(result));
+        }
+
+        // "Title Vol. 2", "Title 2" and "Title II" are the same, and so are "Title" and "Title 1"
+        private static (string Title, string Number) SplitNumber(string text)
+        {
+            var withYear = NameWithYear.Match(text ?? string.Empty);
+            var words = Word.Matches((withYear.Success ? withYear.Groups["title"].Value : text ?? string.Empty).ToLowerInvariant()).Select(o => o.Value).ToList();
+            var numbers = new List<string>();
+            var title = new StringBuilder();
+            foreach (var word in words)
+            {
+                var roman = title.Length > 0 ? Array.IndexOf(RomanNumbers, word) : -1;
+                if (char.IsDigit(word[0]) || roman >= 0)
+                {
+                    numbers.Add(roman >= 0 ? (roman + 2).ToString(CultureInfo.InvariantCulture) : word.TrimStart('0'));
+                }
+                else if (!PartWords.Contains(word))
+                {
+                    title.Append(Normalize(word));
+                }
+            }
+
+            return (title.ToString(), string.Join(",", numbers.Where(o => o != "1")));
+        }
 
         private static string Normalize(string text)
             => new string((text ?? string.Empty)
