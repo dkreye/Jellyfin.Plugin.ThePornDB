@@ -31,11 +31,12 @@ namespace ThePornDB.Helpers
                 { "{measurements}", actorData.Extras.Measurements },
             };
 
-            string overview = Plugin.Instance.Configuration.ActorsOverviewFormat;
+            string overview;
             switch (Plugin.Instance.Configuration.ActorsOverview)
             {
                 case ActorsOverviewStyle.CustomExtras:
-                    overview = placeholders.Aggregate(Plugin.Instance.Configuration.ActorsOverviewFormat, (current, parameter) => current.Replace(parameter.Key, parameter.Value));
+                    var format = Plugin.Instance.Configuration.ActorsOverviewFormat;
+                    overview = placeholders.Aggregate(string.IsNullOrWhiteSpace(format) ? PluginConfiguration.DefaultActorsOverview : format, (current, parameter) => current.Replace(parameter.Key, parameter.Value));
                     break;
                 case ActorsOverviewStyle.Default:
                     overview = (string)actorData.Bio;

@@ -68,6 +68,21 @@ namespace ThePornDB.Configuration
     public class PluginConfiguration : BasePluginConfiguration
     {
 #endif
+        /// <summary>
+        /// The default format of the titles of scenes.
+        /// </summary>
+        public const string DefaultTitleScene = "{title} [{studio}]";
+
+        /// <summary>
+        /// The default format of the titles of movies and JAV.
+        /// </summary>
+        public const string DefaultTitle = "{title}";
+
+        /// <summary>
+        /// The default format of the text about actors. Without HTML, not every client shows it.
+        /// </summary>
+        public const string DefaultActorsOverview = "{bio}\n\n- Geboren: {birthday}, {birthplace}\n- Maße: {measurements}\n- Tattoos: {tattoos}\n- Piercings: {piercings}";
+
         public PluginConfiguration()
         {
             this.MetadataAPIToken = string.Empty;
@@ -90,10 +105,9 @@ namespace ThePornDB.Configuration
             this.StudioStyle = StudioStyle.Site;
 
             this.UseCustomTitle = false;
-            this.CustomTitle = "{studio}: {title} ({actors})";
-
-            this.UseUnmatchedTag = false;
-            this.UnmatchedTag = "Missing From ThePornDB";
+            this.CustomTitle = DefaultTitleScene;
+            this.CustomTitleMovie = DefaultTitle;
+            this.CustomTitleJAV = DefaultTitle;
 
             this.DisableMediaAutoIdentify = false;
             this.DisableActorsAutoIdentify = false;
@@ -108,7 +122,7 @@ namespace ThePornDB.Configuration
             this.ActorsRole = ActorsRoleStyle.Gender;
             this.ActorsImage = ActorsImageStyle.Poster;
             this.ActorsOverview = ActorsOverviewStyle.Default;
-            this.ActorsOverviewFormat = "<strong style=\"color:#ff0000\">{measurements}<br/></strong>{cupsize}-{waist}-{hips}<br/>{tattoos}<br/>{piercings}<br/>{bio}";
+            this.ActorsOverviewFormat = DefaultActorsOverview;
         }
 
 #if __EMBY__
@@ -150,11 +164,20 @@ namespace ThePornDB.Configuration
 
         public bool UseCustomTitle { get; set; }
 
+        /// <summary>
+        /// Gets or sets the format of the titles of scenes, the default if empty.
+        /// </summary>
         public string CustomTitle { get; set; }
 
-        public bool UseUnmatchedTag { get; set; }
+        /// <summary>
+        /// Gets or sets the format of the titles of movies, the default if empty.
+        /// </summary>
+        public string CustomTitleMovie { get; set; }
 
-        public string UnmatchedTag { get; set; }
+        /// <summary>
+        /// Gets or sets the format of the titles of JAV, the default if empty.
+        /// </summary>
+        public string CustomTitleJAV { get; set; }
 
         public bool DisableMediaAutoIdentify { get; set; }
 

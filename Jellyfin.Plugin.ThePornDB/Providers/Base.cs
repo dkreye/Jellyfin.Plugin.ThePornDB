@@ -13,6 +13,12 @@ using ThePornDB.Configuration;
 using ThePornDB.Helpers;
 using ThePornDB.Helpers.Utils;
 
+#if __EMBY__
+using PersonKind = MediaBrowser.Model.Entities.PersonType;
+#else
+using PersonKind = Jellyfin.Data.Enums.PersonKind;
+#endif
+
 namespace ThePornDB.Providers
 {
     public enum SceneType
@@ -214,15 +220,10 @@ namespace ThePornDB.Providers
         {
             var result = new MetadataResult<Movie>()
             {
-                HasMetadata = Plugin.Instance.Configuration.UseUnmatchedTag,
+                HasMetadata = false,
                 Item = new Movie(),
                 People = new List<PersonInfo>(),
             };
-
-            if (Plugin.Instance.Configuration.UseUnmatchedTag && !string.IsNullOrEmpty(Plugin.Instance.Configuration.UnmatchedTag))
-            {
-                result.Item.Genres = new string[] { Plugin.Instance.Configuration.UnmatchedTag };
-            }
 
             if (info == null)
             {
@@ -242,7 +243,6 @@ namespace ThePornDB.Providers
                 return result;
             }
 
-            result.HasMetadata = false;
             try
             {
                 result = await MetadataAPI.SceneUpdate(curID, cancellationToken, Plugin.Instance.Configuration.AddCollectionOnSite).ConfigureAwait(false);
@@ -351,14 +351,15 @@ namespace ThePornDB.Providers
                     other.OrderBy(o => o.Name).ToList().ForEach(o => result.AddPerson(o));
                 }
 
-                if (Plugin.Instance.Configuration.UseCustomTitle && !string.IsNullOrEmpty(Plugin.Instance.Configuration.CustomTitle))
+                if (Plugin.Instance.Configuration.UseCustomTitle)
                 {
+                    var actors = result.People.Where(o => o.Type == PersonKind.Actor);
                     var parameters = new Dictionary<string, object>()
                     {
                         { "{title}", result.Item.Name },
-                        { "{studio}", result.Item.Studios.First() },
+                        { "{studio}", result.Item.Studios.FirstOrDefault() ?? string.Empty },
                         { "{studios}", string.Join(", ", result.Item.Studios) },
-                        { "{actors}", string.Join(", ", result.People.Select(o => o.Name)) },
+                        { "{actors}", string.Join(", ", actors.Select(o => o.Name)) },
 #if __EMBY__
                         { "{release_date}", result.Item.PremiereDate.HasValue ? result.Item.PremiereDate.Value.DateTime.ToString("yyyy-MM-dd") : string.Empty },
 #else
@@ -366,16 +367,23 @@ namespace ThePornDB.Providers
 #endif
                     };
 
-                    result.Item.Name = parameters.Aggregate(Plugin.Instance.Configuration.CustomTitle, (current, parameter) => current.Replace(parameter.Key, parameter.Value.ToString()));
+                    result.Item.Name = parameters.Aggregate(GetTitleFormat(curID), (current, parameter) => current.Replace(parameter.Key, parameter.Value.ToString()));
                     result.Item.Name = string.Join(" ", result.Item.Name.Split(Separator, StringSplitOptions.RemoveEmptyEntries));
                 }
             }
-            else
-            {
-                result.HasMetadata = Plugin.Instance.Configuration.UseUnmatchedTag;
-            }
 
             return result;
+        }
+
+        private static string GetTitleFormat(string id)
+        {
+            var configuration = Plugin.Instance.Configuration;
+            var (format, defaultFormat) = IsType(SceneType.Movie) ? (configuration.CustomTitleMovie, PluginConfiguration.DefaultTitle)
+                : IsType(SceneType.JAV) ? (configuration.CustomTitleJAV, PluginConfiguration.DefaultTitle)
+                : (configuration.CustomTitle, PluginConfiguration.DefaultTitleScene);
+            return string.IsNullOrWhiteSpace(format) ? defaultFormat : format;
+
+            bool IsType(SceneType type) => id.StartsWith(GetSettings(type).PrefixID, StringComparison.OrdinalIgnoreCase);
         }
 
         public static async Task<IEnumerable<RemoteImageInfo>> GetImages(BaseItem item, CancellationToken cancellationToken)
