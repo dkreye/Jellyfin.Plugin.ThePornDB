@@ -9,6 +9,14 @@
         "imageUrl": "https://theporndb.net/images/logo.png",
         "versions": [
             {
+                "checksum": "b035aacbf594087fbcc7b101e8d47a9e",
+                "changelog": "Identify: only the certain match if there is one\nThe logo of the site is not the clearlogo of the movie\nIdentify: the site is behind the title\nSame video on several sites: the site in the file name decides\nExplain every setting, actors format without HTML, {actors} without directors, no unmatched tag any more\nSeparate title formats for scenes, movies and JAV\nREADME-DIETMAR.txt: Installation und Anpassungen im Fork",
+                "targetAbi": "12.4.0.0",
+                "sourceUrl": "https://github.com/dkreye/Jellyfin.Plugin.ThePornDB/releases/download/1.6.0.19/Jellyfin.Plugin.ThePornDB.zip",
+                "timestamp": "2026-12-30T15:48:40Z",
+                "version": "1.6.0.19"
+            },
+            {
                 "checksum": "4a001a5525888dd0b4a1827051c917ad",
                 "changelog": "Options for the parental rating and an additional genre of every match",
                 "targetAbi": "12.4.0.0",
