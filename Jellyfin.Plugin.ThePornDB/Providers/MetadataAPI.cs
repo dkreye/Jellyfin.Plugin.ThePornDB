@@ -66,12 +66,18 @@ namespace ThePornDB.Providers
         public static async Task<List<RemoteSearchResult>> SceneSearch(string searchTitle, string oshash, int? year, string url, string prefixID, CancellationToken cancellationToken)
         {
             var result = new List<RemoteSearchResult>();
-            foreach (var searchResult in await SearchScenes(searchTitle, oshash, year, url, cancellationToken).ConfigureAwait(false))
+            IEnumerable<Scene> scenes = await SearchScenes(searchTitle, oshash, year, url, cancellationToken).ConfigureAwait(false);
+            if (Plugin.Instance.Configuration.OrderStyle == OrderStyle.DistanceByTitle)
+            {
+                scenes = scenes.OrderBy(o => LevenshteinDistance.Calculate(searchTitle, o.Title, StringComparison.OrdinalIgnoreCase));
+            }
+
+            foreach (var searchResult in scenes)
             {
                 result.Add(new RemoteSearchResult
                 {
                     ProviderIds = { { Plugin.Instance.Name, prefixID + searchResult.UUID } },
-                    Name = searchResult.Title,
+                    Name = GetNameWithSite(searchResult.Title, searchResult.Site.Name),
                     ImageUrl = searchResult.Poster,
                     PremiereDate = searchResult.Date,
                 });
@@ -79,6 +85,15 @@ namespace ThePornDB.Providers
 
             return result;
         }
+
+        /// <summary>
+        /// Gets the name for the list a user picks from. The same video may be on several sites.
+        /// </summary>
+        /// <param name="title">The title.</param>
+        /// <param name="site">The site, or null.</param>
+        /// <returns>The name.</returns>
+        public static string GetNameWithSite(string title, string site)
+            => string.IsNullOrWhiteSpace(site) ? title : $"{title} [{site}]";
 
         public static async Task<List<Scene>> SearchScenes(string searchTitle, string oshash, int? year, string url, CancellationToken cancellationToken)
         {

@@ -127,7 +127,7 @@ namespace ThePornDB.Providers
                     result.Add(new RemoteSearchResult
                     {
                         ProviderIds = { { Plugin.Instance.Name, curID.StartsWith(prefixID, StringComparison.OrdinalIgnoreCase) ? curID : prefixID + curID } },
-                        Name = sceneData.Item.Name,
+                        Name = MetadataAPI.GetNameWithSite(sceneData.Item.Name, sceneData.Item.Studios.FirstOrDefault()),
                         ImageUrl = sceneImages?.Where(o => o.Type == ImageType.Primary).FirstOrDefault()?.Url,
                         PremiereDate = sceneData.Item.PremiereDate,
                     });
@@ -171,15 +171,6 @@ namespace ThePornDB.Providers
                     {
                         scene.ProductionYear = scene.PremiereDate.Value.Year;
                     }
-                }
-
-                switch (Plugin.Instance.Configuration.OrderStyle)
-                {
-                    case OrderStyle.Default:
-                        break;
-                    case OrderStyle.DistanceByTitle:
-                        result = result.OrderByDescending(o => 100 - LevenshteinDistance.Calculate(searchTitle, o.Name, StringComparison.OrdinalIgnoreCase)).ToList();
-                        break;
                 }
             }
 
