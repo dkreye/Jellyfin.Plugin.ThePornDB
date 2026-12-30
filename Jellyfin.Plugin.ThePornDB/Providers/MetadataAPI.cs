@@ -63,13 +63,16 @@ namespace ThePornDB.Providers
             return json;
         }
 
-        internal static async Task<List<RemoteSearchResult>> SceneSearch(CertainMatch check, string searchTitle, string oshash, int? year, string url, string prefixID, CancellationToken cancellationToken)
+        internal static async Task<List<RemoteSearchResult>> SceneSearch(CertainMatch check, string searchTitle, string oshash, int? year, SceneType sceneType, CancellationToken cancellationToken)
         {
             var result = new List<RemoteSearchResult>();
+            var (prefixID, url, _) = Base.GetSettings(sceneType);
             var (found, match) = await SearchMatch(check, searchTitle, oshash, year, url, cancellationToken).ConfigureAwait(false);
 
-            // With a certain match, all others are wrong
-            IEnumerable<Scene> scenes = match.HasValue ? new[] { match.Value } : found.GroupBy(o => o.UUID).Select(o => o.First());
+            // With a certain match, all others are wrong. A name with site and date is that of a scene, so movies and JAV only add wrong ones.
+            IEnumerable<Scene> scenes = match.HasValue ? new[] { match.Value }
+                : sceneType != SceneType.Scene && check.SiteAndDate != null ? Array.Empty<Scene>()
+                : found.GroupBy(o => o.UUID).Select(o => o.First());
             if (Plugin.Instance.Configuration.OrderStyle == OrderStyle.DistanceByTitle)
             {
                 scenes = scenes.OrderBy(o => LevenshteinDistance.Calculate(searchTitle, o.Title, StringComparison.OrdinalIgnoreCase));

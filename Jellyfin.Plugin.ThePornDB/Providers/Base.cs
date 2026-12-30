@@ -81,7 +81,7 @@ namespace ThePornDB.Providers
                 return result;
             }
 
-            var (prefixID, searchURL, sceneURL) = GetSettings(sceneType);
+            var prefixID = GetSettings(sceneType).PrefixID;
 
             var curID = searchInfo.Name.GetAttributeValue("theporndbid") ?? searchInfo.Name.GetAttributeValue("TPDBID");
             if (string.IsNullOrEmpty(curID))
@@ -156,7 +156,7 @@ namespace ThePornDB.Providers
 
             try
             {
-                result = await MetadataAPI.SceneSearch(new CertainMatch(searchInfo, oshash), searchTitle, oshash, searchInfo.Year, searchURL, prefixID, cancellationToken).ConfigureAwait(false);
+                result = await MetadataAPI.SceneSearch(new CertainMatch(searchInfo, oshash), searchTitle, oshash, searchInfo.Year, sceneType, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception e)
             {

@@ -60,7 +60,8 @@ Treffer
 - Gibt es dasselbe Video auf mehreren Sites, zählt die Site im Dateinamen,
   auch wenn der Datei-Hash nur bei einer anderen Site eingetragen ist.
 - Beim Identifizieren steht die Site hinter dem Titel. Gibt es einen
-  sicheren Treffer, erscheint nur dieser.
+  sicheren Treffer, erscheint nur dieser. Filme und JAV erscheinen bei
+  Namen mit Site und Datum nur als sichere Treffer.
 
 Sammlungen
 - Jeder Treffer nennt die Sammlung seines Studios. Jellyfin+ schreibt sie
